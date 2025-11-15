@@ -1,0 +1,220 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}New Sale Entry{% endblock %}
+{% block content %}
+
+<h2 style="text-align:center; margin-top:20px;">➕ New Sale Entry</h2>
+
+{% if messages %}
+<div style="max-width: 900px; margin: 20px auto;">
+    {% for message in messages %}
+    <div style="background: #fef2f2; border-left: 5px solid #dc2626; padding: 10px 15px; border-radius: 6px; color: #991b1b; margin-bottom: 12px;">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 30px auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 8px #ccc;
+
+        /* Add scrolling if height exceeds */
+        max-height: 90vh; /* 90% of viewport height */
+        overflow-y: auto;
+    }
+
+    .form-grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    @media (min-width: 576px) {
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 992px) {
+        .form-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 8px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        background-color: #f9fafb;
+        width: 100%;
+    }
+
+    .form-group small {
+        color: red;
+        font-size: 12px;
+    }
+
+    .submit-btn {
+        grid-column: 1 / -1;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .btn {
+        background: #28a745;
+        color: white;
+        padding: 10px 30px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .btn:hover {
+        background: #218838;
+    }
+</style>
+
+
+
+
+<div class="container">
+    <form method="post" onsubmit="return validateForm();">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.name != 'net_profit' and field.name != 'purchase_total_amount' %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+
+                        {% if field.name == 'receipt_no' %}
+                            <input type="text" name="{{ field.name }}" id="id_receipt_no" value="{{ field.value }}" readonly>
+
+                        {% elif field.name == 'royalty_amount' %}
+                            <input type="text" name="royalty_amount" id="id_royalty_amount" value="{{ field.value }}" readonly>
+
+                        {% elif field.name == 'diesel_used' %}
+                            <input type="text" name="diesel_used" id="id_diesel_used" value="{{ field.value }}" readonly>
+
+                        {% elif field.name == 'diesel_cost' %}
+                            <input type="text" name="diesel_cost" id="id_diesel_cost" value="{{ field.value }}" readonly>
+
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <small>{{ field.errors|striptags }}</small>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+
+
+
+        
+        <div class="submit-btn">
+            <button type="submit" class="btn">💾 Save Sale</button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const qtyField = document.getElementById('id_quantity');
+    const rateField = document.getElementById('id_rate');
+    const totalField = document.getElementById('id_total_amount');
+    const paidField = document.getElementById('id_paid_amount');
+    const dueField = document.getElementById('id_due_amount');
+    const royaltyPercentField = document.getElementById('id_royalty_percent');
+    const royaltyAmountField = document.getElementById('id_royalty_amount');
+
+    const distanceField = document.getElementById("id_distance_km");
+    const mileageField = document.getElementById("id_mileage");
+    const dieselPriceField = document.getElementById("id_diesel_price");
+    const usedField = document.getElementById("id_diesel_used");
+    const costField = document.getElementById("id_diesel_cost");
+
+    function calculateTotalAmount() {
+        const qty = parseFloat(qtyField?.value) || 0;
+        const rate = parseFloat(rateField?.value) || 0;
+        totalField.value = (qty * rate).toFixed(2);
+        calculateRoyaltyAmount();
+        calculateDueAmount();
+    }
+
+    function calculateRoyaltyAmount() {
+        const total = parseFloat(totalField?.value) || 0;
+        const percent = parseFloat(royaltyPercentField?.value) || 0;
+        const royalty = (total * percent) / 100;
+        royaltyAmountField.value = royalty.toFixed(2);
+    }
+
+    function calculateDueAmount() {
+        const total = parseFloat(totalField?.value) || 0;
+        const paid = parseFloat(paidField?.value) || 0;
+        dueField.value = (total - paid).toFixed(2);
+    }
+
+    function calculateDieselCost() {
+        const distance = parseFloat(distanceField?.value) || 0;
+        const mileage = parseFloat(mileageField?.value) || 0;
+        const price = parseFloat(dieselPriceField?.value) || 0;
+
+        if (mileage > 0) {
+            const dieselUsed = distance / mileage;
+            const dieselCost = dieselUsed * price;
+            usedField.value = dieselUsed.toFixed(2);
+            costField.value = dieselCost.toFixed(2);
+        } else {
+            usedField.value = "";
+            costField.value = "";
+        }
+    }
+
+    // Event Listeners
+    qtyField?.addEventListener('input', calculateTotalAmount);
+    rateField?.addEventListener('input', calculateTotalAmount);
+    royaltyPercentField?.addEventListener('input', calculateRoyaltyAmount);
+    paidField?.addEventListener('input', calculateDueAmount);
+
+    distanceField?.addEventListener('input', calculateDieselCost);
+    mileageField?.addEventListener('input', calculateDieselCost);
+    dieselPriceField?.addEventListener('input', calculateDieselCost);
+
+    calculateDieselCost();  // On page load
+});
+
+// Prevent form submit without selecting material
+function validateForm() {
+    const materialField = document.getElementById('id_material');
+    if (!materialField || !materialField.value) {
+        alert("⚠️ Please select a material before submitting the form.");
+        materialField.focus();
+        return false;
+    }
+    return true;
+}
+</script>
+
+
+{% endblock %}

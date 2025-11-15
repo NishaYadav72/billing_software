@@ -1,0 +1,105 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Sale Details{% endblock %}
+
+{% block content %}
+<h2 style="text-align: center; color: #2e8b57; margin-bottom: 30px;">🧾 Sale Detail View</h2>
+
+<style>
+    .detail-card {
+        max-width: 900px;
+        margin: auto;
+        background: #f9f9f9;
+        padding: 25px 30px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        font-size: 16px;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 30px;
+    }
+
+    .detail-group {
+        background: #fff;
+        padding: 12px 15px;
+        border-radius: 8px;
+        box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+
+    .detail-group strong {
+        display: block;
+        color: #374151;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    @media (max-width: 600px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .back-btn {
+        display: block;
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .back-btn a {
+        background: #2e8b57;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .back-btn a:hover {
+        background: #256d46;
+    }
+</style>
+
+<div class="detail-card">
+    <div class="detail-grid">
+        <div class="detail-group"><strong>Sale Party:</strong> {{ sale.sale_party }}</div>
+        <div class="detail-group"><strong>Phone:</strong> {{ sale.sale_phone }}</div>
+        <div class="detail-group"><strong>Site:</strong> {{ sale.site }}</div>
+        <div class="detail-group"><strong>Driver:</strong> {{ sale.driver_name }}</div>
+        <div class="detail-group"><strong>Gadi No:</strong> {{ sale.gadi_no }}</div>
+        <div class="detail-group"><strong>Receipt No:</strong> {{ sale.receipt_no }}</div>
+        <div class="detail-group"><strong>Material:</strong> {{ sale.material }}</div>
+        <div class="detail-group"><strong>Quantity:</strong> {{ sale.quantity }}</div>
+        <div class="detail-group"><strong>Rate:</strong> ₹{{ sale.rate }}</div>
+        <div class="detail-group"><strong>Total Amount:</strong> ₹{{ sale.total_amount }}</div>
+        <div class="detail-group"><strong>Paid Amount:</strong> ₹{{ sale.paid_amount }}</div>
+        <div class="detail-group"><strong>Due Amount:</strong> ₹{{ sale.due_amount }}</div>
+        <div class="detail-group"><strong>Status:</strong> {{ sale.payment_status }}</div>
+
+        <!-- ✅ New Payment Type Field -->
+        <div class="detail-group"><strong>Payment Type:</strong> {{ sale.payment_type }}</div>
+
+        <!-- ✅ Royalty -->
+        <div class="detail-group"><strong>Royalty (%):</strong> {{ sale.royalty_percent|default:"0" }}%</div>
+        <div class="detail-group"><strong>Royalty Amount:</strong> ₹{{ sale.royalty_amount|default:"0.00" }}</div>
+
+        <div class="detail-group"><strong>Maintenance:</strong> ₹{{ sale.maintenance_amount }}</div>
+        <div class="detail-group"><strong>Expenses By:</strong> {{ sale.expenses_by_paid }}</div>
+        <div class="detail-group"><strong>Tyre Exp:</strong> ₹{{ sale.tyre_expenses }}</div>
+        <div class="detail-group"><strong>Rokad Exp:</strong> ₹{{ sale.rokad_exp }}</div>
+        <div class="detail-group"><strong>Fastag Recharge:</strong> ₹{{ sale.fastag_recharge }}</div>
+        <div class="detail-group"><strong>Diesel:</strong> ₹{{ sale.diesel }}</div>
+        <div class="detail-group"><strong>Diesel Party:</strong> {{ sale.diesel_party }}</div>
+        <div class="detail-group"><strong>Other Expense:</strong> ₹{{ sale.other_expense }}</div>
+        <div class="detail-group"><strong>Net Profit:</strong> ₹{{ sale.net_profit }}</div>
+        <div class="detail-group"><strong>Date:</strong> {{ sale.date }}</div>
+    </div>
+
+    <div class="back-btn">
+        <a href="{% url 'sale_history' %}">⬅️ Back to Sale History</a>
+    </div>
+</div>
+
+{% endblock %}

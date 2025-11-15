@@ -1,0 +1,87 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Edit Sale{% endblock %}
+{% block content %}
+
+<style>
+    .form-container {
+        max-width: 900px;
+        margin: auto;
+        padding: 30px;
+        background-color: #f4f4f4;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .form-container h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #2e8b57;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group label {
+        font-weight: bold;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    .submit-btn {
+        text-align: center;
+        margin-top: 25px;
+    }
+
+    .submit-btn button {
+        padding: 10px 30px;
+        background-color: #2e8b57;
+        color: white;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .submit-btn button:hover {
+        background-color: #246e45;
+    }
+
+    small {
+        color: red;
+    }
+</style>
+
+<div class="form-container">
+    <h2>Edit Sale Entry</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    <small>{{ field.errors|striptags }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="submit-btn">
+            <button type="submit">🔁 Update Sale</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

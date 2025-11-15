@@ -1,0 +1,159 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Purchase & Sale Report{% endblock %}
+{% block content %}
+
+<h2 style="text-align:center; color:#2e8b57;">📒 Purchase & Sale Report</h2>
+
+<div style="text-align: right; margin-bottom: 10px;">
+    <a href="{% url 'export_combined_excel' %}">
+        <button style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px;">
+            📤 Export Combined Excel
+        </button>
+    </a>
+</div>
+
+
+<style>
+    h3 {
+        color: #333;
+        margin-top: 40px;
+        margin-bottom: 10px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        margin-bottom: 40px;
+    }
+
+    .styled-table {
+        min-width: 1000px;
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .styled-table th, .styled-table td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .styled-table th {
+        background-color: #2e8b57;
+        color: white;
+    }
+
+    .styled-table tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+
+    .styled-table tr:hover {
+        background-color: #e8f5e9;
+    }
+</style>
+
+<!-- 🟢 PURCHASE SECTION -->
+<h3>🟢 Purchase Records</h3>
+<div class="table-container">
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Date</th>
+                <th>Driver</th>
+                <th>Gadi No</th>
+                <th>Purchase</th>
+                <th>Phone</th>
+                <th>Rec No</th>
+                <th>Material</th>
+                <th>Quantity</th>
+                <th>Rate</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in purchases %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ p.date }}</td>
+                <td>{{ p.driver }}</td>
+                <td>{{ p.gadi_no }}</td>
+                <td>{{ p.purchase_by }}</td>
+                <td>{{ p.phone_no }}</td>
+                <td>{{ p.receipt_no }}</td>
+                <td>{{ p.material }}</td>
+                <td>{{ p.quantity }}</td>
+                <td>{{ p.rate }}</td>
+                <td>{{ p.total_amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 🔵 SALE SECTION -->
+<h3>🔵 Sale Records</h3>
+<div class="table-container">
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Sale Party</th>
+                <th>Phone</th>
+                <th>Site</th>
+                <th>Rec No</th>
+                <th>Material</th>
+                <th>Ton/Fit</th>
+                <th>Rate</th>
+                <th>Total</th>
+                <th>Maint.</th>
+                <th>Expenses By</th>
+                <th>Tyre</th>
+                <th>Rokad</th>
+                <th>Fastag</th>
+                <th>Diesel</th>
+                <th>Diesel Party</th>
+                <th>Other Expense</th>
+                <th>Net Profit</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sales %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ s.sale_party }}</td>
+                <td>{{ s.sale_phone }}</td>
+                <td>{{ s.site }}</td>
+                <td>{{ s.receipt_no }}</td>
+                <td>{{ s.material }}</td>
+                <td>{{ s.ton_fit }}</td>
+                <td>{{ s.rate }}</td>
+                <td>{{ s.total_amount }}</td>
+                <td>{{ s.maintenance_amount }}</td>
+                <td>{{ s.expenses_by_paid }}</td>
+                <td>{{ s.tyre_expenses }}</td>
+                <td>{{ s.rokad_exp }}</td>
+                <td>{{ s.fastag_recharge }}</td>
+                <td>{{ s.diesel }}</td>
+                <td>{{ s.diesel_party }}</td>
+                <td>{{ s.other_expense }}</td>
+                <td style="color: green;"><b>₹{{ s.net_profit }}</b></td>
+                <td>{{ s.date }}</td>
+                <td>
+                    {% if s.payment_status == 'Due' %}
+                        <span style="color:red; font-weight:bold;">Due</span>
+                    {% else %}
+                        <span style="color:green;">Paid</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

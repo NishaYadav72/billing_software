@@ -1,0 +1,42 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Export Sale Excel{% endblock %}
+{% block content %}
+
+<style>
+    .export-container {
+        max-width: 600px;
+        margin: 80px auto;
+        padding: 40px;
+        text-align: center;
+        background-color: #f4f4f4;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    .export-container h2 {
+        margin-bottom: 25px;
+        color: #2e8b57;
+    }
+
+    .export-btn {
+        padding: 15px 30px;
+        background-color: #2e8b57;
+        color: white;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .export-btn:hover {
+        background-color: #256d4a;
+    }
+</style>
+
+<div class="export-container">
+    <h2>📤 Export Sale Data to Excel</h2>
+    <a href="{% url 'export_sale_excel' %}" class="export-btn">Download Excel File</a>
+</div>
+
+{% endblock %}

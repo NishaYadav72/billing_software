@@ -1,0 +1,347 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Add & Manage Sale{% endblock %}
+{% block content %}
+
+<h2 style="text-align:center; color:#2e8b57; margin-top: 15px;">🧾 Add Sale Entry</h2>
+
+<style>
+    .form-container {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 25px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+
+    /* 🔽 Add this */
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    @media (min-width: 992px) {
+        .form-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #374151;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+        background: #f9fafb;
+        transition: border 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #256d4d;
+        outline: none;
+        background: #fff;
+    }
+
+    .form-group small {
+        color: #e11d48;
+        font-size: 12px;
+    }
+
+    .submit-btn {
+        text-align: center;
+        margin-top: 30px;
+        grid-column: 1 / -1;
+    }
+
+    .submit-btn button {
+        background: #256d4d;
+        color: white;
+        padding: 12px 30px;
+        font-size: 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .submit-btn button:hover {
+        background: #1f593f;
+    }
+
+    .new-sale-btn {
+        display: inline-block;
+        background-color: #198754;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    .new-sale-btn:hover {
+        background-color: #146c43;
+    }
+
+    .new-sale-container {
+        text-align: right;
+        margin-top: 20px;
+    }
+</style>
+<div class="new-sale-container">
+    <a href="{% url 'new_sale_entry' %}" class="new-sale-btn">➕ New Sale</a>
+</div>
+
+<div class="form-container">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+
+      <!-- Sale Party Dropdown -->
+      <div class="form-group">
+        <label for="sale_party_select">Select Sale Party</label>
+        <select id="sale_party_select" class="form-control">
+          <option value="">-- New Party --</option>
+          {% for party in sale_parties %}
+            <option value="{{ party }}">{{ party }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Sale Party Input -->
+      <div class="form-group">
+        <label for="id_sale_party">Sale Party</label>
+        <input type="text" name="sale_party" id="id_sale_party" class="form-control" required>
+      </div>
+
+
+
+
+      
+
+
+      <!-- Default form fields except sale_party -->
+{% for field in form %}
+  {% if field.name != 'sale_party' %}
+    <div class="form-group">
+      {{ field.label_tag }}
+
+      {% if field.name == 'diesel_used' %}
+  <input type="number" step="any" name="{{ field.name }}" id="id_{{ field.name }}" value="{{ field.value }}" class="form-control">
+
+{% elif field.name == 'diesel_cost' %}
+  <input type="number" step="any" name="{{ field.name }}" id="id_{{ field.name }}" value="{{ field.value }}" class="form-control" readonly>
+
+
+      {% else %}
+        {{ field }}
+      {% endif %}
+
+      {% if field.errors %}
+        <small>{{ field.errors|striptags }}</small>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+
+    </div>
+
+    <div class="submit-btn">
+      <button type="submit">💾 Save Sale</button>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const qtyInput = document.getElementById("id_quantity");
+    const rateInput = document.getElementById("id_rate");
+    const totalInput = document.getElementById("id_total_amount");
+    const paidInput = document.getElementById("id_paid_amount");
+    const dueInput = document.getElementById("id_due_amount");
+    const materialSelect = document.getElementById("id_material");
+    const royaltyPercentInput = document.getElementById("id_royalty_percent");
+    const royaltyAmountInput = document.getElementById("id_royalty_amount");
+
+     const distanceInput = document.getElementById("id_distance_km");
+const mileageInput = document.getElementById("id_mileage");
+const dieselPriceInput = document.getElementById("id_diesel_price");
+
+const dieselUsedField = document.getElementById("id_diesel_used");
+const dieselCostField = document.getElementById("id_diesel_cost");
+    const partySelect = document.getElementById("sale_party_select");  // ✅ Yeh line add karo
+
+    let availableStock = 0;
+    qtyInput.disabled = true;
+    qtyInput.placeholder = "Select material first";
+
+    partySelect.addEventListener("change", function () {
+        const selectedParty = this.value;
+        if (selectedParty !== "") {
+            fetch(`/get-last-sale/?party=${selectedParty}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("id_sale_party").value = selectedParty;
+
+                    if (data.success) {
+                        document.getElementById("id_sale_phone").value = data.sale_phone || '';
+                        document.getElementById("id_site").value = data.site || '';
+                        document.getElementById("id_driver_name").value = data.driver || '';
+                        document.getElementById("id_gadi_no").value = data.gadi_no || '';
+                        document.getElementById("id_unit_type").value = data.unit_type || '';
+                        document.getElementById("id_payment_type").value = data.payment_type || '';
+                        document.getElementById("id_diesel").value = data.diesel || '';
+                        document.getElementById("id_diesel_party").value = data.diesel_party || '';
+
+                        if (data.material_id) {
+                            materialSelect.value = data.material_id;
+                            materialSelect.disabled = false;
+                            fetch(`/get-available-stock/?material_id=${data.material_id}`)
+                                .then(res => res.json())
+                                .then(stockData => {
+                                    if (stockData.success) {
+                                        availableStock = parseFloat(stockData.available_stock) || 0;
+                                        qtyInput.disabled = availableStock === 0;
+                                        qtyInput.placeholder = availableStock === 0 ? "Out of stock" : `Max: ${availableStock}`;
+                                    }
+                                });
+                        } else {
+                            materialSelect.disabled = false;
+                        }
+                    }
+
+                    document.getElementById("id_receipt_no").value = data.receipt_no || '';
+                    ["id_quantity", "id_rate", "id_total_amount", "id_due_amount", "id_paid_amount"].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = "";
+                    });
+                });
+        } else {
+            const fieldsToClear = [
+                "id_sale_party", "id_sale_phone", "id_site", "id_receipt_no",
+                "id_material", "id_unit_type", "id_quantity", "id_rate",
+                "id_total_amount", "id_due_amount", "id_paid_amount",
+                "id_driver_name", "id_gadi_no", "id_payment_type",
+                "id_diesel", "id_diesel_party"
+            ];
+            fieldsToClear.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            materialSelect.disabled = false;
+            qtyInput.disabled = true;
+            qtyInput.placeholder = "Select material first";
+            document.getElementById("id_receipt_no").value = "{{ next_receipt }}";
+        }
+    });
+
+    materialSelect?.addEventListener("change", function () {
+        const materialID = materialSelect.value;
+        if (materialID) {
+            qtyInput.disabled = true;
+            qtyInput.placeholder = "Loading stock...";
+            fetch(`/get-available-stock/?material_id=${materialID}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        availableStock = parseFloat(data.available_stock) || 0;
+                        qtyInput.disabled = availableStock === 0;
+                        qtyInput.placeholder = availableStock === 0 ? "Out of stock" : `Max: ${availableStock}`;
+                    }
+                });
+        } else {
+            qtyInput.disabled = true;
+            qtyInput.placeholder = "Select material first";
+        }
+    });
+
+    qtyInput?.addEventListener("input", function () {
+        const enteredQty = parseFloat(this.value) || 0;
+        if (availableStock > 0 && enteredQty > availableStock) {
+            const stolenQty = (enteredQty - availableStock).toFixed(2);
+            alert(`⚠️ ${stolenQty} qty chori ka maal hai!`);
+        }
+        updateTotal();
+    });
+
+    function updateTotal() {
+        const qty = parseFloat(qtyInput.value) || 0;
+        const rate = parseFloat(rateInput.value) || 0;
+        totalInput.value = (qty * rate).toFixed(2);
+        updateDue();
+        updateRoyaltyAmount();
+    }
+
+    function updateDue() {
+        const total = parseFloat(totalInput.value) || 0;
+        const paid = parseFloat(paidInput.value) || 0;
+        dueInput.value = (total - paid).toFixed(2);
+    }
+
+    function updateRoyaltyAmount() {
+        const total = parseFloat(totalInput.value) || 0;
+        const royaltyPercent = parseFloat(royaltyPercentInput.value) || 0;
+        royaltyAmountInput.value = ((total * royaltyPercent) / 100).toFixed(2);
+    }
+
+    function updateDieselInfo() {
+    const distance = parseFloat(distanceInput.value) || 0;
+    const mileage = parseFloat(mileageInput.value) || 0;
+    const price = parseFloat(dieselPriceInput.value) || 0;
+
+    if (mileage > 0) {
+        const dieselUsed = distance / mileage;
+        const dieselCost = dieselUsed * price;
+        dieselUsedField.value = dieselUsed.toFixed(2);
+        dieselCostField.value = dieselCost.toFixed(2);
+    } else {
+        dieselUsedField.value = "";
+        dieselCostField.value = "";
+    }
+}
+
+
+
+    distanceInput?.addEventListener("input", updateDieselInfo);
+    mileageInput?.addEventListener("input", updateDieselInfo);
+    dieselPriceInput?.addEventListener("input", updateDieselInfo);
+
+    rateInput?.addEventListener("input", updateTotal);
+    paidInput?.addEventListener("input", updateDue);
+    royaltyPercentInput?.addEventListener("input", updateRoyaltyAmount);
+    totalInput?.addEventListener("input", updateRoyaltyAmount);
+
+    updateDieselInfo();
+});
+</script>
+
+{% endblock %}

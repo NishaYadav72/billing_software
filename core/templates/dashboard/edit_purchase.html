@@ -1,0 +1,90 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Edit Purchase{% endblock %}
+{% block content %}
+
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 30px;
+        background-color: #f9f9f9;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .form-container h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #2e8b57;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    .submit-btn {
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .submit-btn button {
+        padding: 10px 30px;
+        background-color: #2e8b57;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .submit-btn button:hover {
+        background-color: #246e45;
+    }
+</style>
+
+<div class="form-container">
+    <h2>Edit Purchase Entry</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+    {% if field.name != 'receipt_no' %}
+    <div class="form-group">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}
+            <small style="color:red;">{{ field.errors|striptags }}</small>
+        {% endif %}
+    </div>
+    {% endif %}
+{% endfor %}
+
+
+        </div>
+        <div class="submit-btn">
+            <button type="submit">🔁 Update Purchase</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

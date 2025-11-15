@@ -1,0 +1,36 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Export Purchase to Excel{% endblock %}
+{% block content %}
+
+<h2>Export Purchase Records to Excel</h2>
+
+<table border="1" style="border-collapse:collapse; width: 100%;">
+    <tr>
+        <th>S.No</th><th>Date</th><th>Driver</th><th>Gadi No</th><th>Purchase</th><th>Phone</th>
+        <th>Rec No</th><th>Material</th><th>Quantity</th><th>Rate</th><th>Total</th>
+    </tr>
+    {% for p in purchases %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ p.date }}</td>
+        <td>{{ p.driver }}</td>
+        <td>{{ p.gadi_no }}</td>
+        <td>{{ p.purchase_by }}</td>
+        <td>{{ p.phone_no }}</td>
+        <td>{{ p.receipt_no }}</td>
+        <td>{{ p.material }}</td>
+        <td>{{ p.quantity }}</td>
+        <td>{{ p.rate }}</td>
+        <td>{{ p.total_amount }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="{% url 'export_purchase_excel' %}">
+    <button style="padding:10px 20px; background-color:green; color:white; border:none; cursor:pointer;">
+        📥 Export to Excel
+    </button>
+</a>
+
+{% endblock %}

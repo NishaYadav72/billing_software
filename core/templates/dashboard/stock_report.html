@@ -1,0 +1,53 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Stock Report{% endblock %}
+{% block content %}
+
+<h2 style="text-align: center; color: #2e8b57; margin-bottom: 20px;">📦 Full Stock Report</h2>
+
+<!-- 🔽 Scrollable container added here -->
+<div style="max-height: 500px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px;">
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 1000px;">
+        <thead style="background-color: #f0f0f0;">
+            <tr>
+                <th style="padding: 10px; border: 1px solid #ccc;">S.No</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Date</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Driver</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Gadi No</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Purchase By</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Phone</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Material</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Quantity</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Rate</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Total</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Sold</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Stock Remaining</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in report %}
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ forloop.counter }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.date }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.driver }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.gadi_no }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.purchase_by }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.phone_no }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.material }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.quantity }} {{ item.unit_type }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">₹{{ item.rate }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">₹{{ item.total|floatformat:2 }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ item.sold }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc; font-weight: bold;">{{ item.stock }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="13" style="text-align:center; padding: 15px;">No stock records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

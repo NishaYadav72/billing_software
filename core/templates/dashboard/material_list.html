@@ -1,0 +1,30 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Material List{% endblock %}
+
+{% block content %}
+<h2 style="text-align: center; color: #2e8b57;">📦 Material List</h2>
+
+<div style="max-width: 800px; margin: auto;">
+    <table style="width: 100%; border-collapse: collapse; background:white;">
+        <thead>
+            <tr style="background: #2e8b57; color: white;">
+                <th style="padding: 10px;">S.No</th>
+                <th style="padding: 10px;">Material Name</th>
+                <th style="padding: 10px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in materials %}
+            <tr>
+                <td style="padding: 10px;">{{ forloop.counter }}</td>
+                <td style="padding: 10px;">{{ material.name }}</td>
+                <td style="padding: 10px;">
+                    <a href="{% url 'edit_material' material.pk %}" style="color: green;">Edit</a> |
+                    <a href="{% url 'delete_material' material.pk %}" style="color: red;" onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

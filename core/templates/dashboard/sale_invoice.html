@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sale Invoice</title>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      margin: 0;
+      padding: 40px;
+      background-color: #fefefe;
+      color: #222;
+    }
+
+    .invoice-wrapper {
+      max-width: 800px;
+      margin: auto;
+      border: 1px solid #ccc;
+      padding: 40px;
+      background: white;
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #444;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      color: #1e3d59;
+      margin: 0;
+    }
+
+    .header .sub {
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .info-section {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .info-box {
+      width: 48%;
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      color: #555;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 30px;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #1e3d59;
+      color: white;
+      text-align: left;
+    }
+
+    .totals {
+      margin-top: 30px;
+      font-size: 16px;
+    }
+
+    .totals div {
+      margin-bottom: 8px;
+    }
+
+    .print-btn {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .print-btn button {
+      background-color: #1e3d59;
+      color: white;
+      padding: 10px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .print-btn button:hover {
+      background-color: #122739;
+    }
+
+    @media print {
+      .print-btn {
+        display: none;
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .invoice-wrapper {
+        border: none;
+        box-shadow: none;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="invoice-wrapper">
+  <div class="header">
+    <h1>PPS Minerals & Store Crusher Pvt. Ltd.</h1>
+    <div class="sub">
+      📍 Village ABC, Near XYZ Road &nbsp;|&nbsp; 📞 +91-9876543210 &nbsp;|&nbsp; ✉️ ppsminerals@example.com
+    </div>
+  </div>
+
+  <div class="info-section">
+  <div class="info-box">
+    <strong>Sale Party:</strong> {{ sale.sale_party }}<br>
+    <strong>Phone:</strong> {{ sale.sale_phone }}<br>
+    <strong>Site:</strong> {{ sale.site }}<br>
+    <strong>Receipt No:</strong> {{ sale.receipt_no }}<br>
+    <strong>Driver:</strong> {{ sale.driver_name }}<br>         <!-- 👈 Added -->
+  </div>
+  <div class="info-box">
+    <strong>Material:</strong> {{ sale.material }}<br>
+    <strong>Unit Type:</strong> {{ sale.unit_type }}<br>
+    <strong>Date:</strong> {{ sale.date }} <br>
+    <strong>Gadi No:</strong> {{ sale.gadi_no }} <br>            <!-- 👈 Added -->
+  <strong>Payment Type:</strong> {{ sale.payment_type }}   <!-- ✅ Added here -->
+
+  </div>
+</div>
+
+
+  <table>
+    <thead>
+      <tr>
+        <th>Quantity</th>
+        <th>Rate (₹)</th>
+        <th>Total Amount</th>
+        <th>Paid</th>
+        <th>Due</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ sale.quantity }}</td>
+        <td>₹{{ sale.rate }}</td>
+        <td>₹{{ sale.total_amount }}</td>
+        <td>₹{{ sale.paid_amount }}</td>
+        <td>₹{{ sale.due_amount }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+
+  <div class="print-btn">
+    <button onclick="window.print()">🖨️ Print Invoice</button>
+  </div>
+</div>
+
+</body>
+</html>

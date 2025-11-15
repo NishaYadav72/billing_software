@@ -1,0 +1,157 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Purchase Invoice{% endblock %}
+
+{% block content %}
+<style>
+    .invoice-box {
+        max-width: 800px;
+        margin: auto;
+        padding: 30px;
+        background: #fff;
+        border: 1px solid #ccc;
+        font-family: 'Arial', sans-serif;
+        font-size: 15px;
+    }
+
+    .invoice-header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .invoice-header h1 {
+        margin: 0;
+        font-size: 28px;
+        color: #2e8b57;
+    }
+
+    .company-info {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 15px;
+        margin-bottom: 30px;
+    }
+
+    .company-info .left,
+    .company-info .right {
+        width: 48%;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 30px;
+        margin-bottom: 30px;
+    }
+
+    .details-grid .item {
+        display: flex;
+        justify-content: space-between;
+        border: 1px solid #ddd;
+        padding: 10px;
+        background: #f9f9f9;
+    }
+
+    .details-grid .item strong {
+        color: #2e8b57;
+        width: 45%;
+    }
+
+    .details-grid .item span {
+        width: 50%;
+        text-align: right;
+    }
+
+    .print-btn {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .print-btn button {
+        padding: 10px 25px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .print-btn button:hover {
+        background: #0056b3;
+    }
+
+    @media print {
+        .print-btn {
+            display: none;
+        }
+    }
+</style>
+
+<div class="invoice-box">
+    <div class="invoice-header">
+        <h1>🌿 GreenTech Suppliers</h1>
+    </div>
+
+    <div class="company-info">
+        <div class="left">
+            <strong>Address:</strong><br>
+            NH-28, Industrial Area,<br>
+            Sector-5, Patna, Bihar - 800020
+        </div>
+        <div class="right" style="text-align: right;">
+            <strong>Phone:</strong> +91-9876543210<br>
+            <strong>Email:</strong> info@greentech.com
+        </div>
+    </div>
+
+    <div class="details-grid">
+        <div class="item">
+            <strong>Date:</strong>
+            <span>{{ purchase.date }}</span>
+        </div>
+        <div class="item">
+            <strong>Receipt No:</strong>
+            <span>{{ purchase.receipt_no }}</span>
+        </div>
+        <div class="item">
+            <strong>Driver:</strong>
+            <span>{{ purchase.driver }}</span>
+        </div>
+        <div class="item">
+            <strong>Gadi No:</strong>
+            <span>{{ purchase.gadi_no }}</span>
+        </div>
+        <div class="item">
+            <strong>Phone:</strong>
+            <span>{{ purchase.phone_no }}</span>
+        </div>
+        <div class="item">
+            <strong>Purchase By:</strong>
+            <span>{{ purchase.purchase_by }}</span>
+        </div>
+        <div class="item">
+            <strong>Material:</strong>
+            <span>{{ purchase.material }}</span>
+        </div>
+        <div class="item">
+            <strong>Quantity:</strong>
+            <span>{{ purchase.quantity }} {{ purchase.unit_type }}</span>
+        </div>
+        <div class="item">
+            <strong>Rate:</strong>
+            <span>₹{{ purchase.rate }}</span>
+        </div>
+        <div class="item">
+            <strong>Total Amount:</strong>
+            <span><strong>₹{{ purchase.total_amount|floatformat:2 }}</strong></span>
+        </div>
+    </div>
+
+    <div class="print-btn">
+        <button onclick="window.print()">🖨️ Print Invoice</button>
+    </div>
+</div>
+{% endblock %}
